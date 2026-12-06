@@ -199,13 +199,13 @@ footer{border-top:1px solid var(--line);padding-block:30px;color:var(--muted);fo
     <div class="heroGrid">
       <div>
         <div class="eyebrow">Harmonic mix prep for Rekordbox</div>
-        <h1>Harmonic sets, prepped in <em>minutes</em>.</h1>
-        <p class="lede">BlendKey reads the BPM and key of every track, drops five cue points on the beat grid, orders your playlist so each blend sits in key, and sends it all to Rekordbox, ready for your USB.</p>
+        <h1>Your set, built in key, in <em>5 minutes</em>.</h1>
+        <p class="lede">Drop in your crate and BlendKey orders it into a set where every blend is in key, then sends it to Rekordbox with keys, BPM and cue points ready for your USB. Made by working DJs.</p>
         <div class="heroCtas">
           <a class="btn primary" data-download href="#get">Download free</a>
           <a class="btn" data-buy href="#pricing"><span data-buy-label>Buy Pro</span> · <span data-price></span></a>
         </div>
-        <p class="heroNote">Free to try · Windows and Mac · Works offline</p>
+        <p class="heroNote">Free download · Unlimited tracks · Windows and Mac · Works offline</p>
       </div>
       <div class="wheelCard">
         <div class="wheelTabs" role="group" aria-label="Wheel labels">
@@ -216,15 +216,6 @@ footer{border-top:1px solid var(--line);padding-block:30px;color:var(--muted);fo
         <div class="wheelRead" id="wheelRead" aria-live="polite"></div>
         <p class="wheelHint" id="wheelHint">Tap a key. The keys that mix with it light up, just like in the app.</p>
       </div>
-    </div>
-
-    <div class="waveBand" aria-label="Example waveform with BlendKey cue points">
-      <div class="waveHead">
-        <b>Example track</b>
-        <span class="mono">8A · A minor · 128.00 BPM · 6:24</span>
-        <span>Cues sit on bar lines, snapped to 16-, 8- or 4-bar phrases</span>
-      </div>
-      <div class="waveBox"><canvas id="wave"></canvas><div id="cues"></div></div>
     </div>
   </div>
 
@@ -248,6 +239,17 @@ footer{border-top:1px solid var(--line);padding-block:30px;color:var(--muted);fo
       <p class="demoNote">Tracks in the demo are example names, ordered so every step is a compatible key move.</p>
     </div>
   </section>
+
+  <div class="wrap">
+    <div class="waveBand" aria-label="Example waveform with BlendKey cue points">
+      <div class="waveHead">
+        <b>Example track</b>
+        <span class="mono">8A · A minor · 128.00 BPM · 6:24</span>
+        <span>Cues sit on bar lines, snapped to 16-, 8- or 4-bar phrases</span>
+      </div>
+      <div class="waveBox"><canvas id="wave"></canvas><div id="cues"></div></div>
+    </div>
+  </div>
 
   <section id="features">
     <div class="wrap">
@@ -450,7 +452,7 @@ const SITE = {
   },
   waitlistTo: 'e014f80b8cfe8400b1f213bb64e5a363',   // FormSubmit alias for blendkeyapp@gmail.com (keeps the inbox address out of the form)
   email: 'support@blendkey.app',
-  updated: 'November 24, 2026',
+  updated: 'December 6, 2026',
   tracking: {                    // ad tracking: leave an ID empty and that tool isn't loaded at all
     metaPixel: '',               // Meta Pixel ID (15-16 digits) - Events Manager -> Data sources
     ga4: 'G-R0BSWYP6D6',                     // Google Analytics 4 measurement ID, 'G-XXXXXXX'
