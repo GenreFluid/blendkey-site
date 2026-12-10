@@ -557,18 +557,22 @@ if(IS_MOBILE){
     const reply = "Here's your BlendKey download link. Open it on your Windows PC or Mac:\n\nhttps://blendkey.app/#get\n\n"
       + "BlendKey Free reads every track's key and BPM, drops five cue points and orders your crate into a set where every blend is in key. Unlimited tracks, no account needed." + offer
       + "\n\nQuestions? Just reply or email " + SITE.email + ".";
-    try{
-      const r = await fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SITE.waitlistTo), {
-        method:'POST', headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body: JSON.stringify({ email, list:'Download link request (mobile)', _subject:'BlendKey: download link requested', _template:'table', _autoresponse: reply })
-      });
-      if(!r.ok) throw new Error(r.status);
-      msg.className='waitMsg ok'; msg.textContent = "Sent! Check your inbox (and spam) on your computer for the BlendKey download link.";
-      input.value = ''; btn.textContent = 'Sent';
-      if(window.gtag) gtag('event', 'download_link_request', { method: 'email' });
-    }catch(err){
+    // FormSubmit can take ~30s to send the auto-reply. keepalive lets the request finish even if the
+    // visitor leaves, so confirm after a moment instead of making them wait; only a real failure changes it.
+    let failed = false;
+    const req = fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SITE.waitlistTo), {
+      method:'POST', keepalive:true, headers:{'Content-Type':'application/json','Accept':'application/json'},
+      body: JSON.stringify({ email, list:'Download link request (mobile)', _subject:'BlendKey: download link requested', _template:'table', _autoresponse: reply })
+    }).then(r=>{ if(!r.ok) throw new Error(r.status); }).catch(()=>{
+      failed = true;
       msg.className='waitMsg err'; msg.textContent = "That didn't go through. Visit blendkey.app on your computer, or email " + SITE.email + ".";
       btn.disabled = false; btn.textContent = 'Email me the link';
+    });
+    await Promise.race([req, new Promise(r=>setTimeout(r, 1500))]);
+    if(!failed){
+      msg.className='waitMsg ok'; msg.textContent = "Done! Your download link is on its way. It can take a minute or two, so check your inbox (and spam) on your computer.";
+      input.value = ''; btn.textContent = 'Sent';
+      if(window.gtag) gtag('event', 'download_link_request', { method: 'email' });
     }
   });
 })();
