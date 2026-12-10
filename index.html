@@ -152,7 +152,7 @@ section{padding-block:72px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 /* phones/tablets: email the download link instead of a download they can't install */
 .sendLink{margin-top:22px;background:var(--panel);border:1px solid var(--amber-dim);border-radius:14px;padding:18px;display:grid;gap:10px}
-.sendLink label{font-weight:600}
+.sendLink .sendTitle{font-weight:600;margin:0}
 .sendLink .fine{margin:0}
 .mobileNote{color:var(--muted);font-size:var(--s1)}
 @media (max-width:820px){.priceGrid{grid-template-columns:1fr}}
@@ -211,16 +211,15 @@ footer{border-top:1px solid var(--line);padding-block:30px;color:var(--muted);fo
           <a class="btn" data-buy href="#pricing"><span data-buy-label>Buy Pro</span> · <span data-price></span></a>
         </div>
         <p class="heroNote">Free download · Unlimited tracks · Windows and Mac · Works offline</p>
-        <form class="sendLink waitForm" id="sendlink" hidden novalidate>
-          <label for="sendEmail">On your phone? BlendKey runs on Windows and Mac. We'll email you the download link so you can grab it on your computer.</label>
+        <div class="sendLink" id="sendlink" hidden>
+          <p class="sendTitle">On your phone? BlendKey runs on Windows and Mac.</p>
+          <p class="fine">Send yourself the link and open it on your computer. Text it, email it, or AirDrop it to your Mac.</p>
           <div class="waitRow">
-            <input type="email" id="sendEmail" name="email" required placeholder="you@email.com" autocomplete="email">
-            <button class="btn primary" type="submit">Email me the link</button>
+            <button class="btn primary" type="button" id="shareLink">Send the link to myself</button>
+            <button class="btn" type="button" id="copyLink">Copy link</button>
           </div>
-          <div class="hp" aria-hidden="true"><input type="text" name="_honey" tabindex="-1" autocomplete="off"></div>
           <div class="waitMsg" id="sendMsg" role="status" aria-live="polite"></div>
-          <p class="fine">We'll also send one reminder before the launch price ends. Unsubscribe any time.</p>
-        </form>
+        </div>
       </div>
       <div class="wheelCard">
         <div class="wheelTabs" role="group" aria-label="Wheel labels">
@@ -322,7 +321,7 @@ footer{border-top:1px solid var(--line);padding-block:30px;color:var(--muted);fo
             <a class="btn" data-os="macArm" href="#">Download for Mac · Apple Silicon <small>.dmg</small></a>
             <a class="btn" data-os="macIntel" href="#">Download for Mac · Intel <small>.dmg</small></a>
           </div>
-          <p class="mobileNote" data-mobile-note hidden>On a phone or tablet? <a href="#sendlink">Email yourself the download link</a> and install it on your computer.</p>
+          <p class="mobileNote" data-mobile-note hidden>On a phone or tablet? <a href="#sendlink">Send yourself the download link</a> and install it on your computer.</p>
           <p class="fine">Version <span data-version></span>. Not sure which Mac? Apple menu → About This Mac: "Apple M1/M2/M3/M4" means Apple Silicon. Upgrade inside the app any time with a license key; there's nothing to reinstall.</p>
         </div>
         <div class="priceCard">
@@ -425,7 +424,6 @@ footer{border-top:1px solid var(--line);padding-block:30px;color:var(--muted);fo
   <p>If you join the BlendKey Pro list, we receive your email address and use it only to tell you about BlendKey: when Pro goes on sale, launch offers and major updates. Signups are delivered to our inbox through FormSubmit, a form-processing service. We don't sell or share your email. Every email we send includes a way to unsubscribe, or just email us and we'll remove you.</p>
   <h2>Downloads</h2>
   <p>The free version downloads directly from this website. No account or email is needed to download it.</p>
-  <p>If you're on a phone or tablet and ask us to email you the download link, we receive your email address through FormSubmit, which also sends you the link. We use it only to send that link and occasional BlendKey news, such as a reminder before a launch price ends. We don't sell or share it, and you can unsubscribe any time.</p>
   <h2>This website</h2>
   <p>This site uses Google Analytics to understand how visitors find and use it, for example which pages are viewed, which download button is clicked and whether a purchase was completed. Google Analytics uses cookies and receives information such as your approximate location, device and browser type, and the pages you visit. It doesn't receive your name, email or payment details. Google's use of this data is covered by its <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">partner sites policy</a>, and you can opt out with the <a href="https://tools.google.com/dlpage/gaoptout" target="_blank" rel="noopener">Google Analytics opt-out add-on</a> or by blocking cookies in your browser.</p>
   <p>The site is hosted on GitHub Pages, which may log basic technical information such as IP addresses for security.</p>
@@ -526,7 +524,7 @@ if(SITE.buyUrl){
   });
 })();
 
-/* phones and tablets can't install BlendKey: swap "Download free" for "Email me the link" */
+/* phones and tablets can't install BlendKey: swap "Download free" for "Send me the link" */
 const IS_MOBILE = (function(){
   const ua = navigator.userAgent || '';
   if(navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean' && navigator.userAgentData.mobile) return true;
@@ -538,41 +536,31 @@ if(IS_MOBILE){
   document.querySelectorAll('[data-mobile-note]').forEach(el=>el.hidden = false);
   document.querySelectorAll('[data-download]').forEach(a=>{
     a.href = '#sendlink'; a.removeAttribute('download'); a.removeAttribute('target');
-    if(a.closest('.heroCtas') || a.closest('header')) a.textContent = 'Email me the link';
-    a.addEventListener('click', e=>{ e.preventDefault(); const f=document.getElementById('sendlink'); f.scrollIntoView({behavior:'smooth',block:'center'}); setTimeout(()=>document.getElementById('sendEmail').focus({preventScroll:true}),400); });
+    if(a.closest('.heroCtas') || a.closest('header')) a.textContent = 'Send me the link';
+    a.addEventListener('click', e=>{ e.preventDefault(); const f=document.getElementById('sendlink'); f.scrollIntoView({behavior:'smooth',block:'center'});  });
   });
 }
 
-/* "Email me the link" -> FormSubmit: an auto-reply sends the link to the visitor, a copy comes to our inbox */
+/* "Send the link to myself": the phone's own share sheet (Messages, Mail, AirDrop...), or copy as a fallback */
 (function(){
-  const form = document.getElementById('sendlink'); if(!form) return;
-  const msg = document.getElementById('sendMsg'), input = document.getElementById('sendEmail');
-  form.addEventListener('submit', async e=>{
-    e.preventDefault();
-    const email = input.value.trim();
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ msg.className='waitMsg err'; msg.textContent='Please enter a valid email address.'; input.focus(); return; }
-    if(form.elements._honey.value) return;
-    const btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
-    const offer = SALE_ON ? ' BlendKey Pro is '+SITE.sale.price+' (launch price) until '+SITE.sale.until+', then '+SITE.price+'.' : '';
-    const reply = "Here's your BlendKey download link. Open it on your Windows PC or Mac:\n\nhttps://blendkey.app/#get\n\n"
-      + "BlendKey Free reads every track's key and BPM, drops five cue points and orders your crate into a set where every blend is in key. Unlimited tracks, no account needed." + offer
-      + "\n\nQuestions? Just reply or email " + SITE.email + ".";
-    // FormSubmit can take ~30s to send the auto-reply. keepalive lets the request finish even if the
-    // visitor leaves, so confirm after a moment instead of making them wait; only a real failure changes it.
-    let failed = false;
-    const req = fetch('https://formsubmit.co/ajax/' + encodeURIComponent(SITE.waitlistTo), {
-      method:'POST', keepalive:true, headers:{'Content-Type':'application/json','Accept':'application/json'},
-      body: JSON.stringify({ email, list:'Download link request (mobile)', _subject:'BlendKey: download link requested', _template:'table', _autoresponse: reply })
-    }).then(r=>{ if(!r.ok) throw new Error(r.status); }).catch(()=>{
-      failed = true;
-      msg.className='waitMsg err'; msg.textContent = "That didn't go through. Visit blendkey.app on your computer, or email " + SITE.email + ".";
-      btn.disabled = false; btn.textContent = 'Email me the link';
-    });
-    await Promise.race([req, new Promise(r=>setTimeout(r, 1500))]);
-    if(!failed){
-      msg.className='waitMsg ok'; msg.textContent = "Done! Your download link is on its way. It can take a minute or two, so check your inbox (and spam) on your computer.";
-      input.value = ''; btn.textContent = 'Sent';
-      if(window.gtag) gtag('event', 'download_link_request', { method: 'email' });
+  const url = 'https://blendkey.app/#get';
+  const text = 'BlendKey: build DJ sets in key. Free download for Windows and Mac:';
+  const msg = document.getElementById('sendMsg');
+  const track = how => { if(window.gtag) gtag('event', 'download_link_request', { method: how }); };
+  const copy = async () => {
+    try{ await navigator.clipboard.writeText(url); }
+    catch(e){ const t=document.createElement('textarea'); t.value=url; document.body.appendChild(t); t.select(); try{document.execCommand('copy');}catch(_){} t.remove(); }
+    msg.className='waitMsg ok'; msg.textContent = 'Link copied: blendkey.app/#get. Paste it into a text or email to yourself.';
+    track('copy');
+  };
+  document.getElementById('copyLink').addEventListener('click', copy);
+  document.getElementById('shareLink').addEventListener('click', async ()=>{
+    if(navigator.share){
+      try{ await navigator.share({ title:'BlendKey', text, url }); msg.className='waitMsg ok'; msg.textContent = 'Sent! Open the link on your computer to download.'; track('share'); }
+      catch(e){ if(e && e.name !== 'AbortError') copy(); }
+    } else {
+      location.href = 'mailto:?subject=' + encodeURIComponent('BlendKey download link') + '&body=' + encodeURIComponent(text + ' ' + url);
+      track('email');
     }
   });
 })();
